@@ -3,6 +3,11 @@
   "outputDirectory": "dist",
   "installCommand": "npm ci",
   "framework": "vite",
+  "git": {
+    "deploymentEnabled": {
+      "codex/ragvault-mark-favicon": false
+    }
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",
