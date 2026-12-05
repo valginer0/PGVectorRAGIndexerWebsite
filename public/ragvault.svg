@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>RagVault</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#1C2452"/>
+  <path d="M18 12h16l11 11v24a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4Z" fill="#F7F8FF"/>
+  <path d="M34 12v11h11Z" fill="#ADBBEC"/>
+  <path d="M21 27h10m-10 7h7" fill="none" stroke="#1C2452" stroke-width="3" stroke-linecap="round"/>
+  <path d="m46 46 7 7" fill="none" stroke="#1C2452" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="41" cy="41" r="12" fill="#1C2452"/>
+  <path d="m47 47 6 6" fill="none" stroke="#59E5D0" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="41" cy="41" r="8" fill="none" stroke="#59E5D0" stroke-width="4"/>
+</svg>
