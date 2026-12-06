@@ -380,43 +380,11 @@
         practice — no install required to watch.</p>
     </div>
 
-    <!-- Video walkthrough — shows the DESKTOP APP, which is what the MSI
-         installs. Re-recorded 2026-09-10 against v2.17.1, seeded with
-         demo_corpus/ from the main repo: a wholly fictional accountancy firm
-         (Ridgeway Partners). NO REAL DATA, and never re-record against any —
-         note the machine's default stack holds a real 2,367-document archive,
-         so the capture runs against a SEPARATE compose project on port 8100.
-         The 2026-09-09 cut is superseded and should not come back. Three
-         things were wrong with it:
-           1. The first and best question ("how long do we keep client
-              records") was spent on "LanceDB index is not ready / syncing",
-              because recording started while the embedding model was still
-              loading. Now the capture probes a real query first and only
-              records once results come back, and it asks that question again
-              at the end so the strongest answer is what a viewer leaves with.
-           2. It never showed what happens AFTER a hit. This cut right-clicks a
-              result to show Open / Open with… / Show in Folder / Copy Path,
-              then switches to Recent where the opened file sits queued with
-              "Reindex Queued" live. That menu is the application's own, driven
-              through show_results_context_menu — a QMenu is its own top-level
-              window, so frames composite it over the main window; window.grab()
-              alone renders nothing.
-           3. Its query chips below were stale, listing queries from an even
-              older v2.16.0 recording.
-         Two earlier versions were wrong in ways worth not repeating: the first
-         was recorded against v2.16.0 with no version label, and the second
-         showed the built-in WEB UI while this site sells a desktop app - a
-         visitor would have watched one application and installed a different-
-         looking one.
-         Captured headlessly with QT_QPA_PLATFORM=offscreen, replicating
-         main.py's Fusion style + dark palette + main.qss, so it matches what a
-         user sees. Frames grabbed to JPEG then encoded in one pass; per-frame
-         VP9 encoding could not keep up with the event loop.
-         WebM only: no libx264 for an mp4 fallback. Covers Chrome/Firefox/Edge
-         and Safari 14.1+; older Safari won't play it. -->
+    <!-- The MP4 and poster use the privacy-audited walkthrough of the desktop app
+         on v2.17.1 with the synthetic demo corpus. -->
     <div class="demo-video">
       <video controls poster="/demo-poster.png" preload="metadata">
-        <source src="/demo-walkthrough.webm" type="video/webm">
+        <source src="/demo-walkthrough.mp4" type="video/mp4">
         Your browser doesn't support this video format —
         <a href="https://github.com/valginer0/PGVectorRAGIndexer/blob/main/QUICK_START.md">install locally instead</a>,
         it takes under 2 minutes.

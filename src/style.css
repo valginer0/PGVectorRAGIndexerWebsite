@@ -1802,9 +1802,12 @@ code {
     font-size: var(--font-size-5xl);
   }
 
-  .desktop-content,
-  .api-content {
+  .desktop-content {
     grid-template-columns: 1fr;
+  }
+
+  .api-content {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .desktop-visual {
@@ -1943,6 +1946,14 @@ code {
   .btn {
     width: 100%;
     justify-content: center;
+  }
+
+  .teams-diagram pre {
+    max-width: 100%;
+  }
+
+  .teams-buttons {
+    flex-wrap: wrap;
   }
 }
 
