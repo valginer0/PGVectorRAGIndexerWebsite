@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'fs'
+import { existsSync, readFileSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -246,7 +246,10 @@ describe('demo.html — metadata', () => {
   // Assert that, so a future reviewer doesn't "fix" this by re-adding a
   // cloud backend link to a page selling local-only search.
   it('shows a recorded walkthrough, not a hosted backend', () => {
-    expect(demo).toContain('demo-walkthrough.webm')
+    expect(demo).toContain('<source src="/demo-walkthrough.mp4" type="video/mp4">')
+    expect(demo).toContain('poster="/demo-poster.png"')
+    expect(existsSync(resolve(root, 'public/demo-walkthrough.mp4'))).toBe(true)
+    expect(existsSync(resolve(root, 'public/demo-walkthrough.webm'))).toBe(false)
     expect(demo).not.toContain('onrender.com')
   })
 })
