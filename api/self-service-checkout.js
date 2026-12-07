@@ -5,7 +5,10 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (process.env.SELF_SERVICE_ENABLED !== 'true')
     return res.status(503).json({ error: 'Self-service checkout is not yet available.' });
-  const { tier, termsAccepted, offerVersion } = req.body || {};
+  const { tier, termsAccepted, offerVersion, acquisitionSource } = req.body || {};
+  const allowedSources = new Set(['sourceforge', 'selfhst', 'launchonit', 'producthunt', 'alternativeto']);
+  const validSource = typeof acquisitionSource === 'string' && allowedSources.has(acquisitionSource)
+    ? acquisitionSource : null;
   const offer = Object.hasOwn(SELF_SERVICE_OFFERS, tier || '') && SELF_SERVICE_OFFERS[tier];
   if (!offer) return res.status(400).json({ error: 'Choose Team or Organization.' });
   if (termsAccepted !== true || offerVersion !== SELF_SERVICE_VERSION)
@@ -31,6 +34,7 @@ export default async function handler(req, res) {
         tier, seats: String(offer.seats), fulfillment_version: 'one_time_v1',
         purchase_price_id: price.id, offer_family: 'self_service',
         offer_version: SELF_SERVICE_VERSION, terms_accepted: SELF_SERVICE_VERSION,
+        ...(validSource ? { acquisition_source: validSource } : {}),
       },
       consent_collection: { terms_of_service: 'required' },
       custom_text: { terms_of_service_acceptance: {
