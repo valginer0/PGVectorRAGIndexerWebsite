@@ -295,6 +295,7 @@ describe('campaign attribution wiring', () => {
     expect(main).toContain("/_vercel/insights/script.js")
     expect(index).toContain('checkoutAcquisitionSource()')
     expect(index).toContain('This website counts page views without cookies')
+    expect(index).toContain('Your documents never leave your computer.')
     expect(index).toContain('referral channel may be saved with their Stripe Checkout record')
     expect(index).toContain('anonymous usage analytics, disabled by default')
     expect(index).not.toContain('No tracking, no accounts, no obligations')
