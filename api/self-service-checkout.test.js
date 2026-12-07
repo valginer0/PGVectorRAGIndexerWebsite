@@ -33,6 +33,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 describe('self-service checkout', () => {
+  it('records only approved non-identifying acquisition labels in Stripe metadata', async () => {
+    expect((await call({ ...valid, acquisitionSource: 'sourceforge' })).code).toBe(200);
+    expect(mock.create.mock.calls[0][0].metadata.acquisition_source).toBe('sourceforge');
+    mock.create.mockClear();
+    expect((await call({ ...valid, acquisitionSource: '<script>unsafe</script>' })).code).toBe(200);
+    expect(mock.create.mock.calls[0][0].metadata.acquisition_source).toBeUndefined();
+  });
   it.each(['team', 'organization'])('freezes approved %s offer, seats and consent', async tier => {
     mock.list.mockResolvedValue({ data: [price(tier)] });
     expect((await call({ ...valid, tier, seats: 900, amount: 1 })).code).toBe(200);

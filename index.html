@@ -25,6 +25,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet">
+  <!-- Cloudflare Web Analytics: public site identifier, not an API credential. -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f5915a2b6b694ce7b26a6680f5dd26bb"}'></script>
 </head>
 
 <body>
@@ -1168,7 +1170,7 @@
         <ul class="support-points">
           <li>Donations are entirely optional</li>
           <li>No features are locked</li>
-          <li>No tracking, no accounts, no obligations</li>
+          <li>No required app account or donation obligation</li>
         </ul>
         <p class="support-links">
           <a href="https://github.com/sponsors/valginer0" target="_blank" rel="noopener noreferrer">Support the project
@@ -1190,6 +1192,10 @@
         <p class="section-subtitle">Full transparency about desktop app analytics</p>
       </div>
       <div class="privacy-content">
+        <p class="privacy-intro">
+          This website counts page views without cookies to understand which channels bring visitors.
+          If a visitor purchases a license, the referral channel may be saved with their Stripe Checkout record.
+        </p>
         <p class="privacy-intro">
           The desktop app includes <strong>opt-in</strong> anonymous usage analytics, disabled by default.
           You are asked once on first launch and can change your choice any time in Settings.
@@ -1319,8 +1325,9 @@
 
       <div class="footer-bottom">
         <p>&copy; 2024-2026 PGVectorRAG. All rights reserved.</p>
-        <p class="privacy-notice">This website does not collect personal information. Your documents never leave your
-          computer.</p>
+        <p class="privacy-notice">Your documents never leave your computer. This website counts visits without cookies;
+          if you buy a license, the referral channel may be saved with your Stripe checkout record.
+          Desktop usage analytics are optional and off by default.</p>
         <p>Version 2.17.2 - Production Ready ✅</p>
       </div>
     </div>
@@ -1399,6 +1406,11 @@
     })();
 
     // ---- Checkout ----
+    function checkoutAcquisitionSource() {
+      try { return sessionStorage.getItem('ragvault_acquisition_source'); }
+      catch { return null; }
+    }
+
     async function startCheckout(tier, event) {
       if (!document.getElementById('self-service-terms').checked) {
         alert('Please read and accept the Self-Service Terms before checkout.');
@@ -1414,7 +1426,8 @@
         const res = await fetch('/api/self-service-checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tier, termsAccepted: true, offerVersion: '2026-11-18' }),
+          body: JSON.stringify({ tier, termsAccepted: true, offerVersion: '2026-11-18',
+            acquisitionSource: checkoutAcquisitionSource() }),
         });
 
         const data = await res.json();

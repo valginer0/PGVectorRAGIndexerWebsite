@@ -284,3 +284,29 @@ describe('restored commercial protections', () => {
     expect(index).toContain('Quote/invoice requests: email')
   })
 })
+
+
+describe('campaign attribution wiring', () => {
+  const main = readFileSync(resolve(root, 'src/main.js'), 'utf-8')
+  it('uses bounded source labels, session storage, and independent Cloudflare analytics', () => {
+    for (const source of ['sourceforge', 'selfhst', 'launchonit', 'producthunt', 'alternativeto'])
+      expect(main).toContain(source)
+    expect(main).toContain("sessionStorage.setItem('ragvault_acquisition_source'")
+    expect(main).not.toContain("/_vercel/insights/script.js")
+    const beacon = 'https://static.cloudflareinsights.com/beacon.min.js'
+    const token = 'f5915a2b6b694ce7b26a6680f5dd26bb'
+    for (const page of [index, demo]) {
+      expect(page.split(beacon).length - 1).toBe(1)
+      expect(page).toContain('data-cf-beacon=')
+      expect(page).toContain(token)
+    }
+    expect(demo).not.toContain('No cloud uploads, no accounts, no tracking')
+    expect(index).toContain('checkoutAcquisitionSource()')
+    expect(index).toContain('This website counts page views without cookies')
+    expect(index).toContain('Your documents never leave your computer.')
+    expect(index).toContain('referral channel may be saved with their Stripe Checkout record')
+    expect(index).toContain('anonymous usage analytics, disabled by default')
+    expect(index).not.toContain('No tracking, no accounts, no obligations')
+    expect(index).not.toContain('This website does not collect personal information.')
+  })
+})
