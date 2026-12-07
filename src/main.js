@@ -1,6 +1,35 @@
 // ===== Import CSS for Vite bundling =====
 import './style.css';
 
+// First-party, low-cardinality acquisition attribution. No identifiers or cookies.
+const ragVaultSources = ['sourceforge', 'selfhst', 'launchonit', 'producthunt', 'alternativeto'];
+const ragVaultPath = window.location.pathname.match(/^\/from\/(sourceforge|selfhst|launchonit|producthunt|alternativeto)\/?$/);
+const ragVaultUtm = new URLSearchParams(window.location.search).get('utm_source');
+let ragVaultReferrer = '';
+try {
+  const host = new URL(document.referrer).hostname.replace(/^www\./, '');
+  ragVaultReferrer = {
+    'sourceforge.net': 'sourceforge', 'selfh.st': 'selfhst',
+    'launchon.it': 'launchonit', 'producthunt.com': 'producthunt',
+    'alternativeto.net': 'alternativeto',
+  }[host] || '';
+} catch { /* No external referrer. */ }
+const ragVaultCandidate = ragVaultPath?.[1] ||
+  (ragVaultSources.includes(ragVaultUtm) ? ragVaultUtm : '') || ragVaultReferrer;
+try {
+  if (ragVaultCandidate) sessionStorage.setItem('ragvault_acquisition_source', ragVaultCandidate);
+} catch { /* Attribution must never interfere with purchases. */ }
+
+// Vercel Hobby Analytics counts distinct /from/<channel> landing paths without
+// paid UTM filtering. Vercel Web Analytics must also be enabled on the project.
+if (window.location.hostname === 'www.ragvault.net' || window.location.hostname === 'ragvault.net') {
+  const insightScript = document.createElement('script');
+  insightScript.defer = true;
+  insightScript.src = '/_vercel/insights/script.js';
+  document.head.appendChild(insightScript);
+}
+
+
 // ===== Navbar Scroll Effect =====
 const navbar = document.getElementById('navbar');
 let lastScroll = 0;
