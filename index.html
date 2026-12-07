@@ -1399,6 +1399,11 @@
     })();
 
     // ---- Checkout ----
+    function checkoutAcquisitionSource() {
+      try { return sessionStorage.getItem('ragvault_acquisition_source'); }
+      catch { return null; }
+    }
+
     async function startCheckout(tier, event) {
       if (!document.getElementById('self-service-terms').checked) {
         alert('Please read and accept the Self-Service Terms before checkout.');
@@ -1414,7 +1419,8 @@
         const res = await fetch('/api/self-service-checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tier, termsAccepted: true, offerVersion: '2026-11-18' }),
+          body: JSON.stringify({ tier, termsAccepted: true, offerVersion: '2026-11-18',
+            acquisitionSource: checkoutAcquisitionSource() }),
         });
 
         const data = await res.json();
