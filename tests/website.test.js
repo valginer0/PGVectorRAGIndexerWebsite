@@ -284,3 +284,15 @@ describe('restored commercial protections', () => {
     expect(index).toContain('Quote/invoice requests: email')
   })
 })
+
+
+describe('campaign attribution wiring', () => {
+  const main = readFileSync(resolve(root, 'src/main.js'), 'utf-8')
+  it('uses bounded source labels, session storage, and first-party analytics', () => {
+    for (const source of ['sourceforge', 'selfhst', 'launchonit', 'producthunt', 'alternativeto'])
+      expect(main).toContain(source)
+    expect(main).toContain("sessionStorage.setItem('ragvault_acquisition_source'")
+    expect(main).toContain("/_vercel/insights/script.js")
+    expect(index).toContain('checkoutAcquisitionSource()')
+  })
+})
