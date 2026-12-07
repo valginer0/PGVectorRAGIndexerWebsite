@@ -20,15 +20,6 @@ try {
   if (ragVaultCandidate) sessionStorage.setItem('ragvault_acquisition_source', ragVaultCandidate);
 } catch { /* Attribution must never interfere with purchases. */ }
 
-// Vercel Hobby Analytics counts distinct /from/<channel> landing paths without
-// paid UTM filtering. Vercel Web Analytics must also be enabled on the project.
-if (window.location.hostname === 'www.ragvault.net' || window.location.hostname === 'ragvault.net') {
-  const insightScript = document.createElement('script');
-  insightScript.defer = true;
-  insightScript.src = '/_vercel/insights/script.js';
-  document.head.appendChild(insightScript);
-}
-
 
 // ===== Navbar Scroll Effect =====
 const navbar = document.getElementById('navbar');
