@@ -31,3 +31,4 @@ own AGENTS.md — this file is the whole contract.
   aren't stale (`PGVectorRAGIndexer/scripts/verify_release.sh` checks
   this as part of `/cut-release`).
 - See `README.md` / `DEPLOYMENT.md` for local dev and deploy commands.
+- Preserve marketing analytics integrity: use localhost or preview deployments for routine testing; when production verification is necessary, use the canonical website URL, avoid production campaign-specific `/from/...` URLs unless explicitly testing attribution, and record any production test visits (date, time and URLs) in the task report so they are not mistaken for customer traffic.
