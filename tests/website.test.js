@@ -5,12 +5,12 @@
  * No browser, no network — pure filesystem reads via Node `fs`.  Runs in < 1s.
  *
  * Checks:
- *   index.html : pricing, Smart Search card, test count, version, SSO, teams features
+ *   index.html : pricing, Smart Search card, test count, version, teams features
  *   demo.html  : feature cards, responsive CSS grid breakpoints
  */
 
 import { describe, it, expect } from 'vitest'
-import { existsSync, readFileSync } from 'fs'
+import { existsSync, readdirSync, readFileSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -105,12 +105,8 @@ describe('index.html — licence stacking is visible on the card', () => {
 })
 
 describe('index.html — pricing cards match what the code enforces', () => {
-  // Audited 2026-08-30: the only edition-gated routers are identity_api
-  // (users/roles) and maintenance_api (audit log, retention). Everything else
-  // — scheduling, path mapping, visibility, monitoring, search, indexing — is
-  // ungated, and COMMERCIAL.md differentiates the tiers by seat count alone.
-  // These tests exist so the cards cannot drift back into claiming a product
-  // structure the code does not implement.
+  // The public plan lists also reflect the desktop edition gates in
+  // PGVectorRAGIndexer/desktop_app/utils/edition.py.
 
   it('does not offer supported Enterprise sales', () => {
     expect(index).not.toContain('Purchase orders and invoicing')
@@ -118,9 +114,8 @@ describe('index.html — pricing cards match what the code enforces', () => {
     expect(index).not.toContain('Deployment engagement')
   })
 
-  it('does not claim ungated features as Organization-only', () => {
+  it('does not advertise path mapping or usage analytics as Organization-only', () => {
     const org = index.slice(index.indexOf('<!-- Organization -->'), index.indexOf('<!-- Pricing FAQ -->'))
-    // Path mapping and usage analytics carry no edition gate anywhere.
     expect(org).not.toContain('Path mapping / virtual roots')
     expect(org).not.toContain('Advanced usage analytics')
   })
@@ -130,6 +125,20 @@ describe('index.html — pricing cards match what the code enforces', () => {
     expect(team).toContain('Users, roles and permissions')
     expect(team).toContain('Activity and audit log')
     expect(team).toContain('Data retention policies')
+  })
+
+  it('keeps folder-scoped search in Community without scheduled indexing or path mapping', () => {
+    const community = index.slice(index.indexOf('<!-- Community (Free) -->'), index.indexOf('<!-- Team -->'))
+    const features = community.match(/<ul class="pricing-features">([\s\S]*?)<\/ul>/)?.[1]
+    expect(features).toContain('Folder-scoped search')
+    expect(features).not.toMatch(/scheduled[^<]*indexing|path mapping/i)
+  })
+
+  it('lists scheduled indexing and path mapping in Team', () => {
+    const team = index.slice(index.indexOf('<!-- Team -->'), index.indexOf('<!-- Organization -->'))
+    const features = team.match(/<ul class="pricing-features">([\s\S]*?)<\/ul>/)?.[1]
+    expect(features).toContain('Scheduled automatic indexing')
+    expect(features).toContain('Path mapping')
   })
 })
 
@@ -146,16 +155,23 @@ describe('index.html — features', () => {
     expect(index).not.toMatch(/1[,.]?500\+/)
   })
 
-  it('SSO description mentions Okta', () => {
-    expect(index).toContain('Okta and compatible IdPs')
+  it('keeps unsupported identity features out of public HTML', () => {
+    const claims = /\b(?:sso|saml|scim|okta)\b|\bsingle[\s-]+sign[\s-]+on\b/i
+    for (const dir of [root, resolve(root, 'public')]) {
+      for (const file of readdirSync(dir).filter(name => name.endsWith('.html'))) {
+        expect(readFileSync(resolve(dir, file), 'utf-8'), file).not.toMatch(claims)
+      }
+    }
   })
 
   it('teams section includes per-user document visibility', () => {
     expect(index).toContain('Per-user document visibility')
   })
 
-  it('teams section includes Admin Console with SCIM', () => {
-    expect(index).toContain('SCIM')
+  it('keeps supported Admin Console and demo team capabilities', () => {
+    expect(index).toContain('Admin Console: license management and API keys')
+    expect(demo).toContain('Deploy on a shared server')
+    expect(demo).toMatch(/RBAC, audit logs, and\s+per-user document visibility/)
   })
 })
 

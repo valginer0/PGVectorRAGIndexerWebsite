@@ -11,6 +11,7 @@ export default defineConfig(() => {
                 input: {
                     main: resolve(__dirname, 'index.html'),
                     demo: resolve(__dirname, 'demo.html'),
+                    scannedPdfs: resolve(__dirname, 'search-scanned-pdfs-offline.html'),
                 },
             },
         },
