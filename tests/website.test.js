@@ -105,12 +105,8 @@ describe('index.html — licence stacking is visible on the card', () => {
 })
 
 describe('index.html — pricing cards match what the code enforces', () => {
-  // Audited 2026-08-30: the only edition-gated routers are identity_api
-  // (users/roles) and maintenance_api (audit log, retention). Everything else
-  // — scheduling, path mapping, visibility, monitoring, search, indexing — is
-  // ungated, and COMMERCIAL.md differentiates the tiers by seat count alone.
-  // These tests exist so the cards cannot drift back into claiming a product
-  // structure the code does not implement.
+  // The public plan lists also reflect the desktop edition gates in
+  // PGVectorRAGIndexer/desktop_app/utils/edition.py.
 
   it('does not offer supported Enterprise sales', () => {
     expect(index).not.toContain('Purchase orders and invoicing')
@@ -118,9 +114,8 @@ describe('index.html — pricing cards match what the code enforces', () => {
     expect(index).not.toContain('Deployment engagement')
   })
 
-  it('does not claim ungated features as Organization-only', () => {
+  it('does not advertise path mapping or usage analytics as Organization-only', () => {
     const org = index.slice(index.indexOf('<!-- Organization -->'), index.indexOf('<!-- Pricing FAQ -->'))
-    // Path mapping and usage analytics carry no edition gate anywhere.
     expect(org).not.toContain('Path mapping / virtual roots')
     expect(org).not.toContain('Advanced usage analytics')
   })
@@ -130,6 +125,20 @@ describe('index.html — pricing cards match what the code enforces', () => {
     expect(team).toContain('Users, roles and permissions')
     expect(team).toContain('Activity and audit log')
     expect(team).toContain('Data retention policies')
+  })
+
+  it('keeps folder-scoped search in Community without scheduled indexing or path mapping', () => {
+    const community = index.slice(index.indexOf('<!-- Community (Free) -->'), index.indexOf('<!-- Team -->'))
+    const features = community.match(/<ul class="pricing-features">([\s\S]*?)<\/ul>/)?.[1]
+    expect(features).toContain('Folder-scoped search')
+    expect(features).not.toMatch(/scheduled[^<]*indexing|path mapping/i)
+  })
+
+  it('lists scheduled indexing and path mapping in Team', () => {
+    const team = index.slice(index.indexOf('<!-- Team -->'), index.indexOf('<!-- Organization -->'))
+    const features = team.match(/<ul class="pricing-features">([\s\S]*?)<\/ul>/)?.[1]
+    expect(features).toContain('Scheduled automatic indexing')
+    expect(features).toContain('Path mapping')
   })
 })
 
