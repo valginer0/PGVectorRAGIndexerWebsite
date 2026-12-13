@@ -5,12 +5,12 @@
  * No browser, no network — pure filesystem reads via Node `fs`.  Runs in < 1s.
  *
  * Checks:
- *   index.html : pricing, Smart Search card, test count, version, SSO, teams features
+ *   index.html : pricing, Smart Search card, test count, version, teams features
  *   demo.html  : feature cards, responsive CSS grid breakpoints
  */
 
 import { describe, it, expect } from 'vitest'
-import { existsSync, readFileSync } from 'fs'
+import { existsSync, readdirSync, readFileSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -146,16 +146,23 @@ describe('index.html — features', () => {
     expect(index).not.toMatch(/1[,.]?500\+/)
   })
 
-  it('SSO description mentions Okta', () => {
-    expect(index).toContain('Okta and compatible IdPs')
+  it('keeps unsupported identity features out of public HTML', () => {
+    const claims = /\b(?:sso|saml|scim|okta)\b|\bsingle[\s-]+sign[\s-]+on\b/i
+    for (const dir of [root, resolve(root, 'public')]) {
+      for (const file of readdirSync(dir).filter(name => name.endsWith('.html'))) {
+        expect(readFileSync(resolve(dir, file), 'utf-8'), file).not.toMatch(claims)
+      }
+    }
   })
 
   it('teams section includes per-user document visibility', () => {
     expect(index).toContain('Per-user document visibility')
   })
 
-  it('teams section includes Admin Console with SCIM', () => {
-    expect(index).toContain('SCIM')
+  it('keeps supported Admin Console and demo team capabilities', () => {
+    expect(index).toContain('Admin Console: license management and API keys')
+    expect(demo).toContain('Deploy on a shared server')
+    expect(demo).toMatch(/RBAC, audit logs, and\s+per-user document visibility/)
   })
 })
 

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Scanned PDFs Offline with OCR | RagVault</title>
+  <meta name="description" content="Find passages in scanned PDFs with local OCR and keyword or meaning-based search. See recorded RagVault results and download the desktop app.">
+  <link rel="canonical" href="https://www.ragvault.net/search-scanned-pdfs-offline">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Search Scanned PDFs Offline with OCR | RagVault">
+  <meta property="og:description" content="Find the passage and source filename in a scanned PDF without uploading your archive to a cloud model service.">
+  <meta property="og:url" content="https://www.ragvault.net/search-scanned-pdfs-offline">
+  <meta property="og:image" content="https://www.ragvault.net/ragvault-512.png">
+  <link rel="icon" type="image/svg+xml" href="/ragvault.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f5915a2b6b694ce7b26a6680f5dd26bb"}'></script>
+  <style>
+    .scan-header { border-bottom: 1px solid var(--glass-border); }
+    .scan-nav { display: flex; align-items: center; gap: .65rem; min-height: 4.5rem; }
+    .scan-nav a { display: inline-flex; align-items: center; gap: .65rem; color: inherit; font-weight: 700; text-decoration: none; }
+    .scan-nav img { width: 2rem; height: 2rem; }
+    .scan-hero { background: radial-gradient(ellipse at top left, #252243, transparent 75%); }
+    .scan-page { max-width: 1100px; }
+    .scan-page section { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+    .scan-page h1 { max-width: 22ch; font-size: clamp(2.15rem, 5vw, 4.1rem); line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+    .scan-page h2 { font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.2; }
+    .scan-page p { color: var(--color-text-secondary); margin-top: .75rem; }
+    .scan-page .scan-lede { max-width: 66ch; font-size: var(--font-size-lg); }
+    .scan-page a:not(.btn) { color: #b6c2ff; text-underline-offset: .2em; }
+    .scan-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+    .scan-actions .btn { padding: .75rem 1.15rem; justify-content: center; }
+    .scan-evidence { border-block: 1px solid var(--glass-border); }
+    .scan-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.25rem; margin-top: 1.5rem; align-items: start; }
+    .scan-card { background: var(--color-bg-secondary); border: 1px solid var(--glass-border); border-radius: var(--radius-xl); padding: clamp(1rem, 2.6vw, 1.5rem); }
+    .scan-card img { display: block; width: 100%; height: auto; margin-block: 1rem .75rem; border-radius: var(--radius-sm); }
+    .scan-card figcaption { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    .scan-result + .scan-result { border-top: 1px solid var(--glass-border); margin-top: 1.25rem; padding-top: 1.25rem; }
+    .scan-result dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem .75rem; margin-top: .65rem; }
+    .scan-result dt { color: var(--color-text-secondary); }
+    .scan-result code { overflow-wrap: anywhere; color: #b6c2ff; }
+    .scan-evidence .scan-note { font-size: var(--font-size-sm); margin-top: 1.25rem; }
+    .scan-steps { padding-left: 1.25rem; margin-top: .8rem; color: var(--color-text-secondary); }
+    .scan-steps li + li { margin-top: .5rem; }
+    .scan-info { margin-top: 2rem; }
+    .scan-buy { border-top: 1px solid var(--glass-border); }
+    .scan-buy ul { padding-left: 1.25rem; margin-top: .75rem; }
+    @media (max-width: 720px) {
+      .scan-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .scan-actions .btn { width: 100%; }
+      .scan-result dl { grid-template-columns: minmax(0, 1fr); }
+      .scan-result dd + dt { margin-top: .45rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="scan-header">
+    <nav class="container scan-page scan-nav" aria-label="Main">
+      <a href="/"><img src="/ragvault.svg" alt="" width="32" height="32">RagVault</a>
+    </nav>
+  </header>
+  <main class="scan-page container">
+    <section class="scan-hero" aria-labelledby="page-title">
+      <h1 id="page-title">Search Scanned PDFs Privately — Find the Passages You Need</h1>
+      <p class="scan-lede">When an old policy or invoice is just an image, searching for a reference number or a phrase can mean opening files one at a time. RagVault uses OCR to make those scans searchable. Enter a keyword or ask a question in plain language to see relevant passages and their source filenames.</p>
+      <div class="scan-actions">
+        <a class="btn btn-primary" href="/#download-section">Download for free evaluation</a>
+        <a class="btn btn-secondary" href="/demo.html">Watch the recorded walkthrough</a>
+        <a class="btn btn-secondary" href="/#pricing">View commercial pricing</a>
+      </div>
+    </section>
+
+    <section class="scan-evidence" aria-labelledby="evidence-title">
+      <h2 id="evidence-title">Two searches, one scanned invoice policy</h2>
+      <p>This synthetic scan has no selectable text layer. In a recorded RagVault v2.17.2 backend demonstration, OCR made the passage searchable by keyword and by meaning.</p>
+      <div class="scan-grid">
+        <figure class="scan-card">
+          <h3>Original scan</h3>
+          <img src="/scanned-retention-sample.png" width="760" height="84"
+            alt="Synthetic scan reading: Archived invoices are retained for seven years from closure.">
+          <figcaption>Cropped from the <a href="https://github.com/valginer0/PGVectorRAGIndexer/blob/7c9d8cd1ebbab59b6ee898c6864dfd616816ac79/docs/examples/ragvault-ocr/synthetic_scanned_retention.pdf">original image-only PDF</a>.</figcaption>
+        </figure>
+        <div class="scan-card" aria-label="Previously recorded search results">
+          <div class="scan-result">
+            <h3>Keyword search</h3>
+            <dl>
+              <dt>Query</dt><dd>invoices</dd>
+              <dt>Passage</dt><dd>Archived invoices are retained for seven years from closure.</dd>
+              <dt>Source</dt><dd><code>synthetic_scanned_retention.pdf</code></dd>
+            </dl>
+          </div>
+          <div class="scan-result">
+            <h3>Meaning-based search</h3>
+            <dl>
+              <dt>Query</dt><dd>For what duration should old billing records remain on file?</dd>
+              <dt>Passage</dt><dd>Archived invoices are retained for seven years from closure.</dd>
+              <dt>Source</dt><dd><code>synthetic_scanned_retention.pdf</code></dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <p class="scan-note">Passages and filenames are transcribed from a previously recorded backend run on two synthetic documents. The example shows the top result for each query. <a href="https://github.com/valginer0/PGVectorRAGIndexer/blob/7c9d8cd1ebbab59b6ee898c6864dfd616816ac79/docs/examples/ragvault-ocr/README.md">Read the OCR example and its limitations</a>.</p>
+    </section>
+
+    <section aria-labelledby="steps-title">
+      <h2 id="steps-title">How it works</h2>
+      <ol class="scan-steps">
+        <li>Manually add the files you want to index, or configure a watched folder for automatic indexing.</li>
+        <li>RagVault extracts text and uses OCR for scans without a text layer.</li>
+        <li>Search for a keyword or ask a question in plain language, then inspect the returned passages and source files.</li>
+      </ol>
+      <div class="scan-info">
+        <h3>Local processing and setup</h3>
+        <p>Document processing and embeddings run on your hardware. Initial installation and model downloads may require internet access. Once the necessary components are installed, you can index and search locally without a cloud model service.</p>
+        <p>No chatbot required. No dedicated GPU required for CPU-based search.</p>
+      </div>
+      <div class="scan-info">
+        <h3>Supported file formats</h3>
+        <p>PDF, DOC, DOCX, XLSX, TXT, HTML, PPTX and CSV. OCR also supports PNG, JPG, TIFF and BMP. <a href="https://github.com/valginer0/PGVectorRAGIndexer/blob/v2.17.2/README.md">See the released product README</a>.</p>
+      </div>
+    </section>
+
+    <section class="scan-buy" aria-labelledby="buy-title">
+      <h2 id="buy-title">Evaluate on your hardware</h2>
+      <p>Community is free for permitted personal, educational, research and evaluation uses. Commercial production use requires an appropriate license.</p>
+      <ul>
+        <li><strong>Team:</strong> $499 one-time, up to 5 users.</li>
+        <li><strong>Organization:</strong> $1,299 one-time, up to 25 users per license.</li>
+      </ul>
+      <p>Both self-service licenses run for 3,650 days (about 10 years) from checkout-session creation, with updates to the purchased edition included during the term. Full refunds are available on request within 14 days of payment under the <a href="/self-service-terms-2026-11-18.html">current commercial terms</a>.</p>
+      <div class="scan-actions">
+        <a class="btn btn-primary" href="/#download-section">Download RagVault</a>
+        <a class="btn btn-secondary" href="/#pricing">Choose a commercial license</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
