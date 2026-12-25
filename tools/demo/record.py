@@ -214,20 +214,34 @@ class Stage:
         self.ring.hide()
 
     # -- the app -----------------------------------------------------------
-    def tab(self, name):
+    def switch(self, tabs, i, chapter):
+        """Click a tab, and change the heading in the same moment as the page."""
+        bar = tabs.tabBar()
+        r = bar.tabRect(i)
+        yield from self.move(QRect(bar.mapToGlobal(r.topLeft()), r.size()))
+        self.x("click", 1)
+        waited = 0
+        while tabs.currentIndex() != i:
+            yield 0.03
+            waited += 0.03
+            if waited > 10:
+                raise TimeoutError(f"tab {i} did not open")
+        if chapter:
+            self.chapter(*chapter)
+        else:
+            self.panel.text.setText("")  # the last caption was about the page before
+        yield 0.3
+
+    def tab(self, name, *chapter):
         bar = self.win.tabs.tabBar()
         i = TABS.index(name)
         assert bar.tabText(i) == name, f"tab {i} is {bar.tabText(i)}, not {name}"
-        r = bar.tabRect(i)
-        yield from self.click(QRect(bar.mapToGlobal(r.topLeft()), r.size()))
-        yield 0.5
+        yield from self.switch(self.win.tabs, i, chapter)
 
-    def subtab(self, name):
+    def subtab(self, name, *chapter):
         tabs = self.win.org_tab._sub_tabs
         names = [tabs.tabText(i) for i in range(tabs.count())]
-        r = tabs.tabBar().tabRect(names.index(name))
-        yield from self.click(QRect(tabs.tabBar().mapToGlobal(r.topLeft()), r.size()))
-        yield 0.5
+        yield from self.switch(tabs, names.index(name), chapter)
 
     def cell(self, table, row, col):
         r = table.visualItemRect(table.item(row, col))
@@ -251,13 +265,17 @@ class Stage:
                 return b
         raise LookupError(f"no button {text!r}")
 
-    def menu(self, text):
-        """Choose an entry of the open context menu."""
+    def menu(self, text, *caption):
+        """Choose an entry of the open context menu. The caption is read with the pointer on it."""
         m = self.app.activePopupWidget()
         for a in m.actions():
             if a.text() == text:
                 r = m.actionGeometry(a)
-                yield from self.click(QRect(m.mapToGlobal(r.topLeft()), r.size()))
+                entry = QRect(m.mapToGlobal(r.topLeft()), r.size())
+                yield from self.move(entry)
+                if caption:
+                    yield from self.say(*caption)
+                yield from self.click(entry)
                 return
         raise LookupError(f"no menu entry {text!r}")
 

@@ -35,8 +35,8 @@ def squash(text):
     return re.sub(r"[^a-z0-9]", "", text)
 
 
-def read(image, mode):
-    big = ImageOps.invert(image).resize((image.width * 2, image.height * 2), Image.LANCZOS)
+def read(image, mode, scale=2):
+    big = ImageOps.invert(image).resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
     out = subprocess.run(["tesseract", "-", "-", "--psm", str(mode)], input=ppm(big),
                          capture_output=True, check=True, env={"OMP_THREAD_LIMIT": "1", "PATH": "/usr/bin:/bin:/usr/local/bin"})
     return out.stdout.decode()
@@ -67,7 +67,12 @@ def look(item):
     panel = re.sub(r"(?m)^[^A-Za-z0-9]+$", "", panel)  # specks read as "|", which squash() takes for an l
     # The app is read twice: as columns of text and as scattered labels.
     app = image.crop((PANEL + 4, 0, W, H))
-    return second, panel, read(app, 11) + "\n" + read(app, 6)
+    return second, panel, read(app, 11) + "\n" + read(app, 6), app
+
+
+def look_again(app):
+    """OCR sometimes skips a line that is plainly there. Other sizes bring it back."""
+    return "".join(squash(read(app, mode, scale)) for mode, scale in ((11, 1.5), (6, 2.5), (11, 3)))
 
 
 def check_video(name, video, forbidden, jumps):
@@ -85,11 +90,11 @@ def check_video(name, video, forbidden, jumps):
     headings = sorted(video["chapters"], key=lambda c: -len(c["heading"]))
     found = {c["id"]: [] for c in video["chapters"]}
     current = None
-    for second, panel, app in seen:
+    for second, panel, app, image in seen:
         text = squash(panel)
         current = next((c["id"] for c in headings if text.startswith(squash(c["heading"]))), current)
         if current:
-            found[current].append((second, app))
+            found[current].append((second, app, image))
         for pattern in forbidden:
             if m := re.search(pattern, panel + "\n" + app, re.I):
                 problems.append(f"{name} at {second} s: \"{m.group(0)}\" is on screen")
@@ -98,8 +103,12 @@ def check_video(name, video, forbidden, jumps):
         if not got:
             problems.append(f"{name}: chapter \"{c['heading']}\" is not in the video")
             continue
-        text = "".join(squash(app) for _, app in got)
+        text = "".join(squash(app) for _, app, _ in got)
         missing = [t for t in c["shows"] if squash(t) not in text]
+        if missing:
+            with ThreadPoolExecutor() as pool:
+                text = "".join(pool.map(look_again, [image for _, _, image in got]))
+            missing = [t for t in missing if squash(t) not in text]
         problems += [f"{name}, \"{c['heading']}\" (from {got[0][0]} s): the app never shows \"{t}\"" for t in missing]
         if c["id"] in jumps and abs(jumps[c["id"]] - got[0][0]) > 2:
             problems.append(f"demo.html: the button for \"{c['heading']}\" jumps to {jumps[c['id']]} s, "
