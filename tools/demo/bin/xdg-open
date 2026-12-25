@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stands in for the desktop's file associations while recording.
+f="${1#file://}"
+case "$f" in *.pdf) exec evince "$f";; *) exec textview "$f";; esac

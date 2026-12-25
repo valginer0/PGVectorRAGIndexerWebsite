@@ -335,6 +335,49 @@
       background: var(--color-bg-tertiary);
     }
 
+    .demo-chapters {
+      margin: -1.25rem 0 0.75rem;
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+    }
+
+    .demo-chapters button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .demo-shorts-title {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .demo-shorts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .demo-short video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      background: var(--color-bg-tertiary);
+    }
+
+    .demo-short figcaption {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+    }
+
+    .demo-short strong {
+      display: block;
+      color: var(--color-text-primary);
+    }
+
     /* ===== Hidden until ready ===== */
     .hidden {
       display: none !important;
@@ -348,6 +391,10 @@
     }
 
     @media (max-width: 500px) {
+      .demo-shorts {
+        grid-template-columns: 1fr;
+      }
+
       .demo-features {
         grid-template-columns: 1fr;
       }
@@ -383,21 +430,60 @@
         practice — no install required to watch.</p>
     </div>
 
-    <!-- The MP4 and poster use the privacy-audited walkthrough of the desktop app
-         on v2.17.1 with the synthetic demo corpus. -->
+    <!-- What each video shows is listed in tools/demo/manifest.json, and CI reads the
+         finished videos against that list. To change one, see tools/demo/README.md. -->
     <div class="demo-video">
-      <video controls poster="/demo-poster.png" preload="metadata">
-        <source src="/demo-walkthrough.mp4" type="video/mp4">
+      <video controls id="tour" poster="/demos/tour.jpg" preload="metadata" aria-label="The complete tour of RagVault">
+        <source src="/demos/tour.mp4" type="video/mp4">
         Your browser doesn't support this video format —
         <a href="https://github.com/valginer0/PGVectorRAGIndexer/blob/main/QUICK_START.md">install locally instead</a>,
         it takes under 2 minutes.
       </video>
     </div>
-    <p style="font-size:0.8rem;color:var(--color-text-tertiary);margin-top:-1.25rem;margin-bottom:1.5rem">
-      The desktop app on v2.17.1, recorded September 2026 against a synthetic
-      document set for a fictional firm — not a shared live server, and not
-      anyone's real files.
+    <div class="demo-chapters" aria-label="Jump to a part of the tour">
+      <span>Every tab, one after the other. Jump to:</span>
+      <button type="button" class="query-chip" data-seek="8" data-chapter="upload">Upload</button>
+      <button type="button" class="query-chip" data-seek="31" data-chapter="search">Search</button>
+      <button type="button" class="query-chip" data-seek="68" data-chapter="documents">Documents</button>
+      <button type="button" class="query-chip" data-seek="91" data-chapter="recent">Recent</button>
+      <button type="button" class="query-chip" data-seek="105" data-chapter="health">Health</button>
+      <button type="button" class="query-chip" data-seek="117" data-chapter="folders">Folders</button>
+      <button type="button" class="query-chip" data-seek="140" data-chapter="manage">Manage</button>
+      <button type="button" class="query-chip" data-seek="155" data-chapter="org-overview">Organization</button>
+      <button type="button" class="query-chip" data-seek="212" data-chapter="settings">Settings</button>
+    </div>
+    <p style="font-size:0.8rem;color:var(--color-text-tertiary);margin-bottom:2rem">
+      The desktop app on v2.17.4, recorded December 2026 with the documents of an invented
+      accountancy firm — not anyone's real files. The videos have captions on screen and no sound.
     </p>
+
+    <h2 class="demo-shorts-title">A closer look</h2>
+    <div class="demo-shorts">
+      <figure class="demo-short">
+        <video controls poster="/demos/search.jpg" preload="none" aria-label="Finding things">
+          <source src="/demos/search.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Finding things</strong> Ask in your own words, look up a name, or search only some folders.</figcaption>
+      </figure>
+      <figure class="demo-short">
+        <video controls poster="/demos/scans.jpg" preload="none" aria-label="Scanned paper">
+          <source src="/demos/scans.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Scanned paper</strong> A scanned page is only a picture. See its words become searchable, and open the original.</figcaption>
+      </figure>
+      <figure class="demo-short">
+        <video controls poster="/demos/folders.jpg" preload="none" aria-label="Folders that stay up to date">
+          <source src="/demos/folders.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Folders that stay up to date</strong> A new file arrives in a watched folder and is found by the next search.</figcaption>
+      </figure>
+      <figure class="demo-short">
+        <video controls poster="/demos/team.jpg" preload="none" aria-label="Sharing with a team">
+          <source src="/demos/team.mp4" type="video/mp4">
+        </video>
+        <figcaption><strong>Sharing with a team</strong> Make a file private, see it disappear from a colleague's search, and manage roles and keys.</figcaption>
+      </figure>
+    </div>
 
     <!-- Feature cards -->
     <div class="demo-features">
@@ -469,22 +555,18 @@
       </div>
     </div>
 
-    <!-- Queries actually run in the walkthrough above. These were stale for two
-         recordings: they still listed "EV6" and a sign-in question from a
-         v2.16.0 capture that no longer exists. Re-check this list against the
-         video whenever the video is re-recorded. -->
+    <!-- These must be questions the videos really ask: tests/website.test.js compares
+         them with tools/demo/manifest.json, which is compared with the videos. -->
     <div class="demo-queries">
-      <h3>Queries shown in the video:</h3>
+      <h3>Questions asked in the videos:</h3>
       <span class="query-chip">"how long do we keep client records before destroying them"</span>
-      <span class="query-chip">"can I use my own phone for work email"</span>
-      <span class="query-chip">"when do we have to tell a client the portal is down"</span>
+      <span class="query-chip">"can I put a client file into ChatGPT to summarise it"</span>
+      <span class="query-chip">"how much does the oven lease cost each month"</span>
     </div>
     <p style="font-size:0.85rem;color:var(--color-text-tertiary);margin-top:-0.5rem;margin-bottom:2rem">
-      None of these share their wording with the documents that answer them. The
-      security policy never says &ldquo;my own phone&rdquo; &mdash; it says
-      &ldquo;personal devices&rdquo; &mdash; and the runbook never says &ldquo;tell a
-      client&rdquo;, it says to send a holding message after 45 minutes. A keyword
-      search finds neither; this finds the paragraph.
+      The security policy never mentions ChatGPT &mdash; it speaks of &ldquo;public AI chat
+      services&rdquo; &mdash; and the lease is a scanned page with no text in the file. Looking for
+      the words you typed finds neither; this finds the paragraph.
     </p>
 
     <!-- CTA — a visitor arriving cold from a link needs the download and the
@@ -511,6 +593,16 @@
       </a>
     </div>
   </div>
+  <script>
+    document.querySelectorAll('[data-seek]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const tour = document.getElementById('tour');
+        tour.currentTime = Number(button.dataset.seek);
+        tour.play();
+        tour.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  </script>
 </body>
 
 </html>

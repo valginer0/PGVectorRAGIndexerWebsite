@@ -261,12 +261,40 @@ describe('demo.html — metadata', () => {
   // The hosted demo (Render + Neon) was replaced by a recorded walkthrough.
   // Assert that, so a future reviewer doesn't "fix" this by re-adding a
   // cloud backend link to a page selling local-only search.
-  it('shows a recorded walkthrough, not a hosted backend', () => {
-    expect(demo).toContain('<source src="/demo-walkthrough.mp4" type="video/mp4">')
-    expect(demo).toContain('poster="/demo-poster.png"')
-    expect(existsSync(resolve(root, 'public/demo-walkthrough.mp4'))).toBe(true)
-    expect(existsSync(resolve(root, 'public/demo-walkthrough.webm'))).toBe(false)
+  it('shows recorded videos, not a hosted backend', () => {
     expect(demo).not.toContain('onrender.com')
+  })
+})
+
+// What is really on screen in the videos is checked by tools/demo/check_demo.py,
+// in the "demo videos" job of content-checks.yml.
+describe('demo.html — videos', () => {
+  const plan = JSON.parse(readFileSync(resolve(root, 'tools/demo/manifest.json'), 'utf-8'))
+
+  it('shows every video in the plan, and no other', () => {
+    const shown = [...demo.matchAll(/<source src="\/([^"]+\.mp4)"/g)].map((m) => m[1])
+    expect(shown.sort()).toEqual(Object.values(plan.videos).map((v) => v.file).sort())
+    for (const file of shown) {
+      expect(existsSync(resolve(root, 'public', file))).toBe(true)
+      const poster = file.replace('.mp4', '.jpg')
+      expect(demo).toContain(`poster="/${poster}"`)
+      expect(existsSync(resolve(root, 'public', poster))).toBe(true)
+    }
+  })
+
+  it('plans a chapter of the tour for every tab, Organization included', () => {
+    expect(plan.tabs.filter((t) => !t.includes(':'))).toEqual(
+      ['Upload', 'Search', 'Documents', 'Recent', 'Health', 'Folders', 'Manage', 'Settings'])
+    expect(plan.tabs.filter((t) => t.startsWith('Organization: '))).toHaveLength(8)
+    const chapters = plan.videos.tour.chapters.map((c) => c.tab)
+    for (const tab of plan.tabs) expect(chapters).toContain(tab)
+  })
+
+  it('only quotes questions that a video asks', () => {
+    const quoted = [...demo.matchAll(/query-chip">"([^"]+)"/g)].map((m) => m[1])
+    expect(quoted.length).toBeGreaterThan(0)
+    const asked = Object.values(plan.videos).flatMap((v) => v.chapters).flatMap((c) => c.shows)
+    for (const q of quoted) expect(asked).toContain(q)
   })
 })
 

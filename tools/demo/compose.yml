@@ -1,0 +1,31 @@
+# Throwaway RagVault server for recording demos. Never point this at real data:
+# server.sh deletes its volumes on every start.
+name: ragvault-demo
+services:
+  db:
+    image: pgvector/pgvector:pg16-trixie
+    environment: {POSTGRES_USER: rag_user, POSTGRES_PASSWORD: demo_only, POSTGRES_DB: rag_vector_db}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag_user -d rag_vector_db"]
+      interval: 2s
+      retries: 30
+  app:
+    image: ghcr.io/valginer0/pgvectorragindexer:${RAGVAULT_TAG:-latest}
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      DB_HOST: db
+      POSTGRES_USER: rag_user
+      POSTGRES_PASSWORD: demo_only
+      POSTGRES_DB: rag_vector_db
+      API_HOST: 0.0.0.0
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
+      API_RATE_LIMIT_PER_MINUTE: "0"  # rehearsals restart the app many times a minute
+      API_REQUIRE_AUTH: "true"
+      API_AUTH_FORCE_ALL: "true"
+      SCIM_ENABLED: "true"
+      SCIM_BEARER_TOKEN: ${SCIM_BEARER_TOKEN}
+      LICENSE_SIGNING_SECRET: ${LICENSE_SIGNING_SECRET}
+    ports: ["127.0.0.1:8001:8000"]
+    volumes:
+      - ${DEMO_DOCS}:${DEMO_DOCS}:ro
+      - ${HF_CACHE}:/root/.cache/huggingface

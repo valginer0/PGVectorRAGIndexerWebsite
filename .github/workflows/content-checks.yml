@@ -26,3 +26,36 @@ jobs:
 
     - name: Run website content checks
       run: npm test
+
+  # Reads the finished videos and compares them with tools/demo/manifest.json.
+  demo-videos:
+    name: demo videos
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Did the videos or the list change?
+      id: changed
+      run: |
+        base="${{ github.event.pull_request.base.sha || github.event.before }}"
+        if [ -z "$base" ] || ! git cat-file -e "$base" 2>/dev/null ||
+           ! git diff --quiet "$base" HEAD -- public/demos tools/demo demo.html .github/workflows/content-checks.yml; then
+          echo "yes=true" >> "$GITHUB_OUTPUT"
+        fi
+        git show "$base:tools/demo/manifest.json" > /tmp/published.json 2>/dev/null || rm -f /tmp/published.json
+
+    - name: Install ffmpeg and tesseract
+      if: steps.changed.outputs.yes
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -qy ffmpeg tesseract-ocr python3-numpy python3-pil
+
+    - name: Watch the videos
+      if: steps.changed.outputs.yes
+      run: |
+        (cd tools/demo && /usr/bin/python3 -m unittest -v test_check_demo)
+        /usr/bin/python3 tools/demo/check_demo.py --base /tmp/published.json
