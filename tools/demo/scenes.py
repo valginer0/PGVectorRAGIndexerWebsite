@@ -22,6 +22,8 @@ def pick_folder(s, name):
 
 def widen(s):
     """Make the file name column wide enough to read, as a user would by dragging it."""
+    # The server ignores Min Score (2.17.4), so do not show a limit that the results break.
+    s.win.search_tab.min_score_spin.setValue(0)
     t = s.win.search_tab.results_table
     for col, w in enumerate((70, 90, 330, 60)):
         t.setColumnWidth(col, w)
@@ -32,9 +34,14 @@ def search(s, text):
     yield from s.click(t.query_input, at=(0.3, 0.5))
     yield from s.key("ctrl+a")
     yield from s.type(text)
-    t.results_table.setRowCount(0)
+    yield from run_search(s)
+
+
+def run_search(s):
+    t = s.win.search_tab
     yield from s.click(t.search_btn)
     yield from s.until(lambda: t.search_worker is None or not t.search_worker.isRunning(), "search")
+    t.results_table.setCurrentItem(None)  # a row selected earlier is hard to read
     yield 0.3
 
 
@@ -54,14 +61,9 @@ def close_viewer(s):
     yield 0.6
 
 
-def open_viewer(s, seconds=0):
-    """Place the document window that just opened over the app."""
-    import subprocess
-    yield 1.6
-    subprocess.Popen("for w in $(xdotool search --onlyvisible --class 'evince|textview'); do "
-                     "xdotool windowsize $w 1180 860 windowmove $w 620 130 windowraise $w; done",
-                     shell=True)
-    yield 0.9
+def open_viewer(s):
+    """Wait for the document window. record.sh gives it its place over the app."""
+    yield 2
 
 
 def tree_index(s, *names):
@@ -110,8 +112,9 @@ def upload(s):
     yield from s.click(t.select_folder_btn)
     yield from pick_folder(s, "Scans")
     yield from s.until(lambda: s.dialog() and s.dialog().windowTitle() == "Folder Indexing", "index dialog")
-    yield from s.say("RagVault lists what it can read, and you can leave files out.", 3)
+    yield from s.say("RagVault counts the files it can read before it starts. Here, two PDFs.", 3)
     yield from s.click(s.dialog().index_btn)
+    yield from s.say("Give them a type, so you can filter by it later.", 1)
     yield from s.click(t.document_type_combo, at=(0.3, 0.5))
     yield from s.key("ctrl+a")
     yield from s.type("scan")
@@ -133,7 +136,7 @@ def search_tab(s):
     yield from search(s, "how long do we keep client records before destroying them")
     expect("records_retention.md" in file_of(s, 0), file_of(s, 0))
     s.mark(s.rows(t.results_table, 0, 0))
-    yield from s.say("The best answer comes first, with the file it is in and the passage itself.")
+    yield from s.say("The retention policy comes first, with the passage that answers: 7 years.")
     s.unmark()
     yield from s.say("Now something that is only in a scan.", 2)
     yield from search(s, "how much does the oven lease cost each month")
@@ -152,16 +155,15 @@ def documents(s):
     t = s.win.documents_tab
     yield from s.tab("Documents")
     s.chapter("documents", "Documents", "Documents")
+    yield from s.click(t.refresh_btn)  # the totals were loaded before the scans were added
+    yield 1
     yield from s.until(lambda: t._tree_model.rowCount() > 0, "tree")
     yield from open_tree(s)
     yield from s.say("Everything that is indexed, in the same folders as on disk.")
     yield from open_branch(s, *BASE, "Finance")
-    r = tree_rect(s, *BASE, "Finance", "budget_2027.xlsx")
-    s.mark(QRect(r.x() - 4, r.y(), t._doc_tree.viewport().width() - 60, r.height()), pad=0)
-    yield from s.say("Next year's budget is private: only its owner and administrators can find it.")
-    s.unmark()
-    yield from s.click(tree_rect(s, *BASE, "Finance", "audit_plan_harbour_lane.pdf"), button=3)
-    yield from s.say("Right-click any file to open it, index it again, or make it private or shared.", 4.5)
+    yield from s.click(tree_rect(s, *BASE, "Finance", "budget_2027.xlsx"), button=3)
+    yield from s.say("Right-click a file to open it or index it again. Make it private, and only its owner "
+                     "and administrators can find it.", 6)
     yield from s.key("Escape")
 
 
@@ -179,7 +181,7 @@ def recent(s):
     s.chapter("recent", "Recent", "Recent")
     t = s.win.recent_tab
     s.mark(s.rows(t.table, 0, t.table.rowCount() - 1))
-    yield from s.say("Files you opened from RagVault. If you edited one, a single click brings the index up to date.")
+    yield from s.say("Files you opened from RagVault. If you edited one, click Reindex Queued to bring the index up to date.")
     s.unmark()
     yield from s.click(t.process_button)
     yield 0.8
@@ -211,10 +213,10 @@ def folders(s):
                if any(t._table.item(r, c) and "Meetings" in t._table.item(r, c).text()
                       for c in range(t._table.columnCount())))
     yield from s.click(s.cell(t._table, row, 0))
-    yield from s.say("The meeting notes are added. No need to wait for the schedule: scan now.", 3.6)
+    yield from s.say("The Meetings folder is added. No need to wait for the schedule: click Scan Now.", 3.6)
     yield from s.click(t._scan_now_btn)
     yield from s.until(lambda: s.dialog() is not None, "scan result")
-    yield from s.say("The scan is complete.", 2.4)
+    yield from s.say("The scan is complete, and its notes are indexed.", 2.8)
     yield from s.click(s.button("OK"))
 
 
@@ -231,7 +233,7 @@ def manage(s):
     yield from s.click(t.preview_btn)
     yield from s.until(lambda: t.results_table.isVisible(), "preview")
     s.mark(t.results_table)
-    yield from s.say("Preview lists exactly what would be deleted, before anything is.", 4.2)
+    yield from s.say("The preview found two matching documents. Nothing has been deleted.", 4.2)
     s.unmark()
     # Not shown: Export Backup, Delete and Undo. Restoring fails in 2.17.4
     # (LanceDB gets the embeddings as text), so the demo must not promise it.
@@ -262,32 +264,35 @@ def organization(s):
 
     yield from s.subtab("Permissions")
     s.chapter("org-permissions", "Organization: permissions", "Organization")
-    yield from s.say("Every permission a role can be given, from reading documents to managing keys.", 4)
+    yield from s.say("Every permission a role can be given, from reading documents to managing keys.", 6.5)
 
     yield from s.subtab("API Keys")
     s.chapter("org-keys", "Organization: access keys", "Organization")
     yield from s.say("Each person or program connects with its own key.", 3)
     yield from s.click(s.cell(o._api_keys._table, 2, 0), button=3)
-    yield from s.say("Someone left, or lost a laptop? Revoke only that key. The others keep working.", 4.2)
+    yield from s.say("If someone leaves or loses a laptop, you can revoke only that key.", 4.2)
     yield from s.key("Escape")
 
     yield from s.subtab("Licenses")
     s.chapter("org-licenses", "Organization: licenses", "Organization")
-    yield from s.say("Your license, its seats and when it ends.", 3)
+    s.mark(s.rows(o._licenses._table, 0, 0))
+    yield from s.say("Your license, how many people it covers, and when it ends.", 5.5)
+    s.unmark()
 
     yield from s.subtab("Retention")
     s.chapter("org-retention", "Organization: retention", "Organization")
-    yield from s.say("How long activity, removed files and indexing history are kept before they are cleaned up.", 4)
+    yield from s.say("How long activity, removed files and indexing history are kept before they are cleaned up.", 6.5)
 
     yield from s.subtab("Activity")
     s.chapter("org-activity", "Organization: activity log", "Organization")
-    s.mark(o._activity._export_btn)
-    yield from s.say("New people, role changes, documents made private: each with its time. Export it for an audit.", 4.2)
+    yield 1.2
+    s.mark(o._activity._export_btn, pad=9)
+    yield from s.say("New people, changes to their accounts, documents made private: each with its time. Export it for an audit.", 6)
     s.unmark()
 
     yield from s.subtab("SCIM")
     s.chapter("org-scim", "Organization: company directory", "Organization")
-    yield from s.say("Set which role each group in your company's directory gets.", 3.8)
+    yield from s.say("Set which role each group in your company's directory gets. Case workers, for example, become users.", 6.5)
 
 
 def settings(s):
@@ -323,7 +328,7 @@ def q_meaning(s):
     s.held = s.dialog()
     more = next(b for b in s.held.findChildren(QPushButton) if "Details" in b.text())
     yield from s.click(more)
-    yield from s.say("Double-click a result to read the whole passage.", 5)
+    yield from s.say("Double-click a result, then Show Details, to read the whole passage.", 5)
     yield from s.click(s.button("OK"))
 
 
@@ -333,7 +338,7 @@ def q_exact(s):
     t = s.win.search_tab.results_table
     expect("RW-2026-0187" in file_of(s, 0), file_of(s, 0))
     s.mark(s.rows(t, 0, 0))
-    yield from s.say("Names and reference numbers work too. This is the note of a meeting with that client.", 3.8)
+    yield from s.say("A client's name finds the note of the meeting with them.", 3.4)
     s.unmark()
 
 
@@ -349,22 +354,23 @@ def q_scope(s):
     yield from s.say("This question is too general: an internal policy comes first, not a client file.", 3.6)
     s.unmark()
     yield from s.tab("Documents")
+    yield from s.say("Right-click a folder in Documents to search only inside it.", 1)
     yield from s.until(lambda: s.win.documents_tab._tree_model.rowCount() > 0, "tree")
     yield from open_tree(s)
     yield from s.click(tree_rect(s, *BASE, "Clients"), at=(0.2, 0.5), button=3)
-    yield 0.8
+    yield 1.4
     yield from s.menu("Search in This Folder")
     yield 0.6
     if s.win.tabs.currentWidget() is not t:
         yield from s.tab("Search")
     expect(t.scope_filters(), "no scope set")
     s.mark(t.scope_group)
-    yield from s.say("Right-click a folder in Documents, and the search stays inside it.", 3.4)
+    yield from s.say("The folder is set. Search again.", 1.2)
     s.unmark()
-    yield from search(s, SCOPE_QUESTION)
+    yield from run_search(s)
     expect(t.results_table.rowCount() > 0, "no results in scope")
     expect(all("/Clients/" in file_of(s, i) for i in range(t.results_table.rowCount())), "result outside the folder")
-    yield from s.say("Only client files are searched now.", 3)
+    yield from s.say("Now only client files are searched, and the client's request comes up.", 4)
 
 
 # -- short demo: scans -------------------------------------------------------
@@ -372,8 +378,9 @@ def scan_file(s):
     s.chapter("paper", "A scan is only a picture")
     import subprocess
     subprocess.Popen(["xdg-open", "/srv/RidgewayPartners/Scans/fire_inspection_2026.pdf"])
+    yield from s.say("This fire inspection was scanned from paper. The file holds a picture and no text to search.", 1)
     yield from open_viewer(s)
-    yield from s.say("This fire inspection was scanned from paper. The file holds a picture, so an ordinary text search finds nothing in it.", 6)
+    yield 3.5
     yield from close_viewer(s)
 
 
@@ -387,9 +394,10 @@ def scan_search(s):
     s.mark(s.rows(t, 0, 0))
     yield from s.say("The scan answers the question.", 3)
     s.unmark()
+    yield from s.say("Open the original to read the rest: the door closer must be repaired before 20 December.", 1.6)
     yield from s.click(s.cell(t, 0, 2))
     yield from open_viewer(s)
-    yield from s.say("Open the original to check it.", 3.6)
+    yield 4
     yield from close_viewer(s)
 
 
@@ -411,35 +419,37 @@ def folder_new(s):
         f.write("# Year-End Planning, 8 December 2026\n\nPresent: J. Ridgeway, S. Whitlock, P. Nakamura\n\n"
                 "The office closes at noon on 23 December and reopens on 4 January 2027.\n"
                 "Urgent client calls during the break go to Sam Whitlock.\n")
+    yield from s.say("Later, someone saves the notes of a new meeting in that folder.", 1)
     import subprocess
     subprocess.Popen(["xdg-open", NOTE])
     yield from open_viewer(s)
-    yield from s.say("Someone saves the notes of a new meeting there.", 4)
+    yield 4
     yield from close_viewer(s)
 
 
 def folder_schedule(s):
-    s.chapter("schedule", "RagVault picks it up")
+    s.chapter("schedule", "Keep the folder indexed")
     t = s.win.watched_folders_tab
     row = next(r for r in range(t._table.rowCount())
                if any(t._table.item(r, c) and "Meetings" in t._table.item(r, c).text()
                       for c in range(t._table.columnCount())))
+    yield from s.say("Choose how often RagVault looks for new and changed files.", 1.4)
     yield from s.click(s.cell(t._table, row, 0))
     yield from s.click(t._schedule_combo)
     yield from choose(s, t._schedule_combo, 0)
     yield 0.4
     yield from s.click(t._scheduler_btn)
     s.mark(t._scheduler_btn)
-    yield from s.say("With the scheduler on, this folder is now scanned every hour.", 3.4)
+    yield from s.say("With the scheduler on, this folder will be scanned every hour.", 3.4)
     s.unmark()
     row = next(r for r in range(t._table.rowCount())
                if any(t._table.item(r, c) and "Meetings" in t._table.item(r, c).text()
                       for c in range(t._table.columnCount())))
     yield from s.click(s.cell(t._table, row, 0))
-    if not s.dialog():
-        yield from s.click(t._scan_now_btn)
+    yield from s.say("To index the new notes right away, click Scan Now.", 2)
+    yield from s.click(t._scan_now_btn)
     yield from s.until(lambda: s.dialog() is not None, "scan result")
-    yield from s.say("Or scan it right away.", 2.6)
+    yield 1.8
     yield from s.click(s.button("OK"))
 
 
@@ -493,16 +503,22 @@ def team_private(s):
     s.chapter("jane", "Jane's computer")
     yield from become(s, "jane")
     s.mark(s.win._current_user_label, pad=1)
-    yield from s.say("Jane, a partner, owns that file.", 2.8)
+    yield from s.say("Jane is a partner and an administrator. The plan is hers.", 2.8)
     s.unmark()
     yield from s.tab("Documents")
     yield from s.until(lambda: s.win.documents_tab._tree_model.rowCount() > 0, "tree")
     yield from open_tree(s)
     yield from open_branch(s, *BASE, "Finance")
     yield from s.click(tree_rect(s, *BASE, "Finance", "audit_plan_harbour_lane.pdf"), at=(0.3, 0.5), button=3)
-    yield from s.say("She makes it private. From now on, only she and the administrators can find it.", 3.8)
+    yield from s.say("She makes it private. From now on, only its owner and administrators can find it.", 3.8)
     yield from s.menu("Make Private")
     yield 1.6
+    yield from s.tab("Search")
+    yield from search(s, AUDIT_QUESTION)
+    expect(finds_audit(s), "Jane should still find her plan")
+    s.mark(s.rows(s.win.search_tab.results_table, 0, 0))
+    yield from s.say("Jane still finds it.", 2.6)
+    s.unmark()
 
 
 def team_after(s):
@@ -512,7 +528,7 @@ def team_after(s):
     yield from search(s, AUDIT_QUESTION)
     expect(not finds_audit(s), "Omar still finds the private plan")
     s.mark(s.win.search_tab.results_table)
-    yield from s.say("The same question no longer finds the plan. Other files still come up.", 4.2)
+    yield from s.say("Omar's search no longer shows the audit plan. Other files still come up.", 4.2)
     s.unmark()
 
 
@@ -527,11 +543,11 @@ def team_admin(s):
     yield from s.say("Each role allows certain things. A researcher can search and add files, but not delete them.", 4.4)
     yield from s.subtab("Activity")
     s.mark(s.rows(o._activity._table, 0, 0))
-    yield from s.say("Jane's change is in the activity log, with its time.", 3.6)
+    yield from s.say("The log records when the plan was made private.", 3.6)
     s.unmark()
     yield from s.subtab("API Keys")
     yield from s.click(s.cell(o._api_keys._table, 1, 0), button=3)
-    yield from s.say("When someone leaves, revoke their key. Nobody else is affected.", 3.8)
+    yield from s.say("When someone leaves, you can revoke just their key.", 3.8)
     yield from s.key("Escape")
 
 

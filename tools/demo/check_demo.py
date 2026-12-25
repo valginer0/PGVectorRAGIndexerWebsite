@@ -64,6 +64,7 @@ def frames(path):
 def look(item):
     second, image = item
     panel = read(image.crop((0, HEADING_TOP, PANEL - 4, H)), 6)
+    panel = re.sub(r"(?m)^[^A-Za-z0-9]+$", "", panel)  # specks read as "|", which squash() takes for an l
     # The app is read twice: as columns of text and as scattered labels.
     app = image.crop((PANEL + 4, 0, W, H))
     return second, panel, read(app, 11) + "\n" + read(app, 6)

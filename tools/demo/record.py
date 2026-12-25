@@ -98,6 +98,7 @@ class Panel(QWidget):
         lay.addStretch()
         self.tabs = label(23, "#94a3b8")
         self.tabs.setTextFormat(Qt.RichText)
+        label(18, "#94a3b8").setText("Demo data. All people and documents are invented.")
         self.show_tabs, self.done = show_tabs, []
 
     def chapter(self, head, tab):

@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QApplication, QPlainTextEdit
 app = QApplication([sys.argv[0], "-name", "textview"])
 view = QPlainTextEdit(Path(sys.argv[1]).read_text())
 view.setReadOnly(True)
-view.setWindowTitle(Path(sys.argv[1]).name)
+view.setWindowTitle(sys.argv[1])
 view.setStyleSheet("background:#ffffff;color:#111827;font-family:Inter;font-size:20px;padding:24px")
 view.show()
 app.exec()

@@ -42,8 +42,11 @@ def main():
     keys = {}
     for email, name, role in TEAM:
         key = call("POST", "/keys", params={"name": f"{name} (desktop)"})
-        call("POST", "/users", json={"email": email, "display_name": name, "role": role,
-                                     "api_key_id": key["id"]})
+        first = "user" if role == "support" else role
+        person = call("POST", "/users", json={"email": email, "display_name": name, "role": first,
+                                              "api_key_id": key["id"]})
+        if first != role:  # so that the activity log has a role change
+            call("PUT", f"/users/{person['id']}", json={"role": role})
         keys[email.split(".")[0]] = key["key"]
 
     # Everything except Scans: that folder is indexed on camera.

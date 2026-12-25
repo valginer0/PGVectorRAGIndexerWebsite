@@ -31,7 +31,7 @@
     {"id": "intro", "heading": "Private search for your team's documents", "shows": ["Upload Documents"]},
     {"id": "upload", "heading": "Upload", "shows": ["Scans", "2 files to index", "Success: 2 | Failed: 0"], "tab": "Upload"},
     {"id": "search", "heading": "Search", "shows": ["how long do we keep client records before destroying them", "records_retention.md", "7 years from engagement close", "how much does the oven lease cost each month", "equipment_lease_signed.pdf", "The monthly payment is $1,280"], "tab": "Search"},
-    {"id": "documents", "heading": "Documents", "shows": ["Document Library", "budget_2027.xlsx", "In sync", "Make Private"], "tab": "Documents"},
+    {"id": "documents", "heading": "Documents", "shows": ["Document Library", "budget_2027.xlsx", "LanceDB: 22 docs / 45 chunks", "In sync", "Make Private"], "tab": "Documents"},
     {"id": "recent", "heading": "Recent", "shows": ["Recent Activity", "equipment_lease_signed.pdf", "Reindex requested for 1 document"], "tab": "Recent"},
     {"id": "health", "heading": "Health", "shows": ["Indexing Health", "Total Runs", "100%", "SUCCESS", "No errors for this run"], "tab": "Health"},
     {"id": "folders", "heading": "Folders", "shows": ["Watched Folders", "RidgewayPartners/Policies", "RidgewayPartners/Meetings", "Every 6 hours", "Status: success"], "tab": "Folders"},
@@ -42,7 +42,7 @@
     {"id": "org-keys", "heading": "Organization: access keys", "shows": ["Sam Whitlock (desktop)", "Revoke Key"], "tab": "Organization: API Keys"},
     {"id": "org-licenses", "heading": "Organization: licenses", "shows": ["Stacked Server Licenses", "Add License Key", "Active"], "tab": "Organization: Licenses"},
     {"id": "org-retention", "heading": "Organization: retention", "shows": ["Retention Policy", "2555 days", "30 days"], "tab": "Organization: Retention"},
-    {"id": "org-activity", "heading": "Organization: activity log", "shows": ["document.visibility_changed", "user.created", "Export CSV"], "tab": "Organization: Activity"},
+    {"id": "org-activity", "heading": "Organization: activity log", "shows": ["document.visibility_changed", "user.created", "user.updated", "Export CSV"], "tab": "Organization: Activity"},
     {"id": "org-scim", "heading": "Organization: company directory", "shows": ["Group-to-Role Mappings", "IT Operations", "Case Workers"], "tab": "Organization: SCIM"},
     {"id": "settings", "heading": "Settings", "shows": ["Database Statistics", "Ridgeway Partners LLP", "Licensed for 25 seats", "Backend Connection"], "tab": "Settings"},
     {"id": "outro", "heading": "That is every tab", "shows": [], "words_only": true}
@@ -70,7 +70,7 @@
    "file": "demos/folders.mp4",
    "chapters": [
     {"id": "arrives", "heading": "A new file arrives", "shows": ["Watched Folders", "The office closes at noon on 23 December"]},
-    {"id": "schedule", "heading": "RagVault picks it up", "shows": ["RidgewayPartners/Meetings", "Every hour", "Stop Scheduler", "Status: success"]},
+    {"id": "schedule", "heading": "Keep the folder indexed", "shows": ["RidgewayPartners/Meetings", "Every hour", "Stop Scheduler", "Status: success"]},
     {"id": "found", "heading": "And it can be searched", "shows": ["when does the office close for the holidays", "year_end.md"]},
     {"id": "end", "heading": "Try it yourself", "shows": [], "words_only": true}
    ]
