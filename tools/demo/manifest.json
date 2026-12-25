@@ -1,0 +1,90 @@
+{
+ "about": "What every demo must show. check_demo.py reads the finished videos and fails if any of this is missing.",
+ "tabs": ["Upload", "Search", "Documents", "Recent", "Health", "Folders", "Manage", "Organization: Overview", "Organization: Users & Roles", "Organization: Permissions", "Organization: API Keys", "Organization: Licenses", "Organization: Retention", "Organization: Activity", "Organization: SCIM", "Settings"],
+ "never_on_screen": [
+  "index is not ready",
+  "syncing",
+  "not in sync",
+  "requires a (team|organization)? ?licen[sc]e",
+  "available with a team",
+  "upgrade to team",
+  "authentication required",
+  "insufficient permissions",
+  "cannot connect",
+  "server unreachable",
+  "rate limit",
+  "traceback",
+  "permission denied",
+  "\\b(search|preview|scan|load|restore|open|delete|upload) failed",
+  "failed to",
+  "failed: *[1-9]",
+  "no results",
+  "found 0 results",
+  "C:.Users",
+  "/home/\\w",
+  "/mnt/"
+ ],
+ "videos": {
+  "tour": {
+   "file": "demos/tour.mp4",
+   "chapters": [
+    {"id": "intro", "heading": "Private search for your team's documents", "shows": ["Upload Documents"]},
+    {"id": "upload", "heading": "Upload", "shows": ["Scans", "2 files to index", "Success: 2 | Failed: 0"], "tab": "Upload"},
+    {"id": "search", "heading": "Search", "shows": ["how long do we keep client records before destroying them", "records_retention.md", "7 years from engagement close", "how much does the oven lease cost each month", "equipment_lease_signed.pdf", "The monthly payment is $1,280"], "tab": "Search"},
+    {"id": "documents", "heading": "Documents", "shows": ["Document Library", "budget_2027.xlsx", "LanceDB: 22 docs / 45 chunks", "In sync", "Make Private"], "tab": "Documents"},
+    {"id": "recent", "heading": "Recent", "shows": ["Recent Activity", "equipment_lease_signed.pdf", "Reindex requested for 1 document"], "tab": "Recent"},
+    {"id": "health", "heading": "Health", "shows": ["Indexing Health", "Total Runs", "100%", "SUCCESS", "No errors for this run"], "tab": "Health"},
+    {"id": "folders", "heading": "Folders", "shows": ["Watched Folders", "RidgewayPartners/Policies", "RidgewayPartners/Meetings", "Every 6 hours", "Status: success"], "tab": "Folders"},
+    {"id": "manage", "heading": "Manage", "shows": ["Manage Documents", "minutes", "2 document(s) will be deleted"], "tab": "Manage"},
+    {"id": "org-overview", "heading": "Organization", "shows": ["Server Edition: Team Edition", "Jane Ridgeway (admin)", "Export Compliance Report"], "tab": "Organization: Overview"},
+    {"id": "org-users", "heading": "Organization: people and roles", "shows": ["omar.delgado@ridgeway.example", "Lena Fischer", "researcher", "Permissions: documents.read"], "tab": "Organization: Users & Roles"},
+    {"id": "org-permissions", "heading": "Organization: permissions", "shows": ["documents.visibility", "Create, revoke, and rotate API keys"], "tab": "Organization: Permissions"},
+    {"id": "org-keys", "heading": "Organization: access keys", "shows": ["Sam Whitlock (desktop)", "Revoke Key"], "tab": "Organization: API Keys"},
+    {"id": "org-licenses", "heading": "Organization: licenses", "shows": ["Stacked Server Licenses", "Add License Key", "Active"], "tab": "Organization: Licenses"},
+    {"id": "org-retention", "heading": "Organization: retention", "shows": ["Retention Policy", "2555 days", "30 days"], "tab": "Organization: Retention"},
+    {"id": "org-activity", "heading": "Organization: activity log", "shows": ["document.visibility_changed", "user.created", "user.updated", "Export CSV"], "tab": "Organization: Activity"},
+    {"id": "org-scim", "heading": "Organization: company directory", "shows": ["Group-to-Role Mappings", "IT Operations", "Case Workers"], "tab": "Organization: SCIM"},
+    {"id": "settings", "heading": "Settings", "shows": ["Database Statistics", "Ridgeway Partners LLP", "Licensed for 25 seats", "Backend Connection"], "tab": "Settings"},
+    {"id": "outro", "heading": "That is every tab", "shows": [], "words_only": true}
+   ]
+  },
+  "search": {
+   "file": "demos/search.mp4",
+   "chapters": [
+    {"id": "meaning", "heading": "Ask in your own words", "shows": ["can I put a client file into ChatGPT to summarise it", "information_security.md", "public AI chat services"]},
+    {"id": "exact", "heading": "Or look up a name", "shows": ["Okonjo", "file_note_RW-2026-0187.md"]},
+    {"id": "scope", "heading": "Search only some folders", "shows": ["what did the client ask us", "Search Scope (Folders)", "Clear Scope", "the new ovens"]},
+    {"id": "end", "heading": "Try it yourself", "shows": [], "words_only": true}
+   ]
+  },
+  "scans": {
+   "file": "demos/scans.mp4",
+   "chapters": [
+    {"id": "paper", "heading": "A scan is only a picture", "shows": ["FIRE SAFETY INSPECTION"]},
+    {"id": "upload", "heading": "Upload", "shows": ["Scans", "2 files to index", "Success: 2 | Failed: 0"]},
+    {"id": "scan-search", "heading": "Now search it", "shows": ["what did the fire inspector ask us to fix", "fire_inspection_2026.pdf", "The rear stairwell door does not close fully"]},
+    {"id": "end", "heading": "Try it yourself", "shows": [], "words_only": true}
+   ]
+  },
+  "folders": {
+   "file": "demos/folders.mp4",
+   "chapters": [
+    {"id": "arrives", "heading": "A new file arrives", "shows": ["Watched Folders", "The office closes at noon on 23 December"]},
+    {"id": "schedule", "heading": "Keep the folder indexed", "shows": ["RidgewayPartners/Meetings", "Every hour", "Stop Scheduler", "Status: success"]},
+    {"id": "found", "heading": "And it can be searched", "shows": ["when does the office close for the holidays", "year_end.md"]},
+    {"id": "end", "heading": "Try it yourself", "shows": [], "words_only": true}
+   ]
+  },
+  "team": {
+   "file": "demos/team.mp4",
+   "chapters": [
+    {"id": "omar", "heading": "Omar's computer", "shows": ["Omar Delgado (user)", "audit_plan_harbour_lane.pdf"]},
+    {"id": "jane", "heading": "Jane's computer", "shows": ["Jane Ridgeway (admin)", "Make Private"]},
+    {"id": "omar-again", "heading": "Omar's computer again", "shows": ["Omar Delgado (user)", "when does fieldwork start for the bakery audit"]},
+    {"id": "admin", "heading": "Who may do what", "shows": ["Read-heavy role", "document.visibility_changed", "Revoke Key"]},
+    {"id": "end", "heading": "Try it yourself", "shows": [], "words_only": true}
+   ]
+  }
+ },
+ "removed": []
+}
