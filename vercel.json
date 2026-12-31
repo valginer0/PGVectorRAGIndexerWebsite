@@ -8,6 +8,18 @@
       "codex/ragvault-mark-favicon": false
     }
   },
+  "redirects": [
+    {
+      "source": "/pricing",
+      "destination": "/#pricing",
+      "permanent": false
+    },
+    {
+      "source": "/enable-virtualization",
+      "destination": "/enable-virtualization.html",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",
