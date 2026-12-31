@@ -354,3 +354,17 @@ describe('campaign attribution wiring', () => {
     expect(index).not.toContain('This website does not collect personal information.')
   })
 })
+
+describe('new customer path', () => {
+  it('does not promise an install time that a first install cannot meet', () => {
+    expect(index + demo).not.toMatch(/under 2 minutes/i)
+    expect(index).toContain('Needs Docker.')
+  })
+
+  it('addresses used by the released app and installer reach the right page', () => {
+    const { redirects } = JSON.parse(readFileSync(resolve(root, 'vercel.json'), 'utf-8'))
+    const target = Object.fromEntries(redirects.map((r) => [r.source, r.destination]))
+    expect(target['/pricing']).toBe('/#pricing')
+    expect(target['/enable-virtualization']).toBe('/enable-virtualization.html')
+  })
+})
