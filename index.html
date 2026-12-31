@@ -1450,6 +1450,12 @@
       }
     }
 
+    // Back from Stripe: the browser may restore this page as it was left,
+    // with the buy button still disabled and showing "Processing...".
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) window.location.reload();
+    });
+
     // Show success modal if returning from Stripe
     if (window.location.hash === '#purchase-success') {
       document.addEventListener('DOMContentLoaded', () => {

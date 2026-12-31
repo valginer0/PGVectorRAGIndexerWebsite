@@ -44,6 +44,7 @@ export default async function handler(req, res) {
       success_url: site + '/index.html#purchase-success',
       cancel_url: site + '/index.html#pricing',
       billing_address_collection: 'required',
+      allow_promotion_codes: true,
     });
     return res.status(200).json({ url: session.url });
   } catch (err) {

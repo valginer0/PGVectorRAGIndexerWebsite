@@ -134,6 +134,11 @@ async function sendFulfilmentAlert(reason, details = {}, deliveryUncertain = fal
   }
 }
 
+// The name is typed by the buyer at checkout.
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
 async function sendLicenseEmail(customerEmail, customerName, tier, licenseKey, seats, expiryDays, edition, expiresAt, selfService = false) {
   console.log(`[sendLicenseEmail] Preparing to send email to ${customerEmail} (Tier: ${tier})`);
   const transporter = createTransporter();
@@ -161,8 +166,8 @@ async function sendLicenseEmail(customerEmail, customerName, tier, licenseKey, s
         <h1 style="color: white; margin: 0; font-size: 24px;">🔑 Your RagVault License Key</h1>
       </div>
       <div style="background: #1e1e2e; padding: 30px; border-radius: 0 0 12px 12px; color: #e2e8f0;">
-        <p>Hi${customerName ? ' ' + customerName : ''},</p>
-        <p>Thank you for purchasing a <strong>${tierDisplay}${selfService ? ' Self-Service' : ''}</strong> license for PGVectorRAGIndexer!</p>
+        <p>Hi${customerName ? ' ' + escapeHtml(customerName) : ''},</p>
+        <p>Thank you for purchasing a <strong>${tierDisplay}${selfService ? ' Self-Service' : ''}</strong> license for RagVault!</p>
 
         <div style="background: #2d2d3f; border: 1px solid #4a4a5e; border-radius: 8px; padding: 20px; margin: 20px 0;">
           <p style="margin: 0 0 8px 0; color: #9ca3af; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;">License Key</p>
@@ -176,15 +181,16 @@ async function sendLicenseEmail(customerEmail, customerName, tier, licenseKey, s
         </table>
 
         <div style="background: #2d2d3f; border-radius: 8px; padding: 16px; margin: 20px 0;">
-          <p style="margin: 0 0 8px 0; color: #9ca3af; font-size: 12px; text-transform: uppercase;">Installation</p>
-          <p style="margin: 0; font-size: 14px;"><strong>macOS / Linux:</strong></p>
-          <code style="display: block; background: #1a1a2e; padding: 8px; border-radius: 4px; font-size: 11px; margin: 4px 0 12px 0; color: #a5b4fc;">mkdir -p ~/.pgvector-license && echo '${licenseKey}' > ~/.pgvector-license/license.key && chmod 600 ~/.pgvector-license/license.key</code>
-          <p style="margin: 0; font-size: 14px;"><strong>Windows:</strong></p>
-          <code style="display: block; background: #1a1a2e; padding: 8px; border-radius: 4px; font-size: 11px; margin: 4px 0 0 0; color: #a5b4fc;">Save the key to %APPDATA%\\PGVectorRAGIndexer\\license.key</code>
+          <p style="margin: 0 0 8px 0; color: #9ca3af; font-size: 12px; text-transform: uppercase;">Activation</p>
+          <p style="margin: 0 0 12px 0; font-size: 14px;">Not installed yet? Get RagVault at <a href="https://www.ragvault.net/#quickstart" style="color: #a5b4fc;">ragvault.net</a>. For a shared server, start with the <a href="https://github.com/valginer0/PGVectorRAGIndexer/blob/main/docs/DEPLOYMENT.md" style="color: #a5b4fc;">team deployment guide</a>.</p>
+          <p style="margin: 0; font-size: 14px;"><strong>Windows and macOS:</strong> in RagVault, open <strong>Settings</strong>, click <strong>Enter License Key</strong>, paste the key above and click OK.</p>
+          <p style="margin: 12px 0 0 0; font-size: 14px;"><strong>Linux, or a server without the desktop app:</strong> run this command on the computer where the RagVault server runs:</p>
+          <code style="display: block; background: #1a1a2e; padding: 8px; border-radius: 4px; font-size: 11px; margin: 4px 0 0 0; overflow-wrap: anywhere; color: #a5b4fc;">rmdir ~/.pgvector-license 2&gt;/dev/null; mkdir -p ~/.pgvector-license &amp;&amp; echo '${licenseKey}' &gt; ~/.pgvector-license/license.key &amp;&amp; chmod 600 ~/.pgvector-license/license.key &amp;&amp; docker restart vector_rag_app</code>
+          <p style="margin: 12px 0 0 0; font-size: 14px;"><strong>Already have a license key on this server?</strong> Add this one under <strong>Organization</strong>, <strong>Licenses</strong>, <strong>Add License Key</strong> in the latest RagVault version. The seats add up.</p>
         </div>
 
         ${selfService
-          ? '<p>Self-Service: no technical support, setup assistance, or onboarding. Your license lasts 3,650 days from checkout creation, including all updates to your edition (including major versions) during that term. No automatic renewal.</p><p>Full refund on request within 14 days of payment. For refunds, billing, or license delivery issues, reply to this email or email hello@ragvault.net. A refunded license must no longer be used; it cannot be disabled remotely.</p><p><a href="https://www.ragvault.net/self-service-terms-2026-11-18.html">Your purchase terms (2026-11-18)</a></p>'
+          ? '<p>Self-Service: no technical support, setup assistance, or onboarding. Your license lasts 3,650 days from checkout creation, including all updates to your edition (including major versions) during that term. No automatic renewal.</p><p>Full refund on request within 14 days of payment. For refunds, billing, or license delivery issues, reply to this email or email hello@ragvault.net. A refunded license must no longer be used; it cannot be disabled remotely.</p><p><a href="https://www.ragvault.net/self-service-terms-2026-11-18.html" style="color: #a5b4fc;">Your purchase terms (2026-11-18)</a></p>'
           : '<p style="color: #9ca3af; font-size: 13px;">Need help? Reply to this email or visit <a href="https://www.ragvault.net" style="color: #a5b4fc;">ragvault.net</a>.</p>'}
       </div>
     </div>

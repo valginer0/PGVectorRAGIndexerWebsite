@@ -224,7 +224,8 @@ export function issuanceRecord({ jti, edition, seats, exp, issuedAt, renewalCoun
 export function oneTimePurchase(session) {
   if (session.mode !== 'payment' || session.metadata?.fulfillment_version !== 'one_time_v1')
     throw new Error('Unsupported one-time fulfillment contract');
-  if (session.payment_status !== 'paid') return null;
+  // A 100% promotion code completes checkout with nothing to pay.
+  if (!['paid', 'no_payment_required'].includes(session.payment_status)) return null;
   const { tier, seats: rawSeats, purchase_price_id: priceId } = session.metadata;
   const selfService = session.metadata.offer_family === 'self_service';
   if (session.metadata.offer_family && !selfService)
