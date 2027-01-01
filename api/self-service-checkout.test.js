@@ -46,6 +46,7 @@ describe('self-service checkout', () => {
     const options = mock.create.mock.calls[0][0];
     expect(options.mode).toBe('payment');
     expect(options.billing_address_collection).toBe('required');
+    expect(options.allow_promotion_codes).toBe(true);
     expect(options.automatic_tax?.enabled).not.toBe(true);
     expect(options.line_items).toEqual([{ price: 'price_self_service', quantity: 1 }]);
     expect(options.metadata).toEqual({

@@ -138,6 +138,19 @@ describe('EXP-001 one-time fulfillment through the real handler and signer', () 
     expect(mocks.send.mock.calls.filter(([mail]) => mail.text)).toHaveLength(1);
   });
 
+  it('issues when a promotion code covers the whole price', async () => {
+    expect((await deliver(event(undefined, { payment_status: 'no_payment_required' }))).code).toBe(200);
+    expect(tokens()).toHaveLength(1);
+  });
+  it('tells the buyer how to activate and escapes the typed name', async () => {
+    await deliver(event(undefined, { customer_details: { email: 'buyer@example.com', name: '<b>Dana</b>' } }));
+    const { html } = mocks.send.mock.calls[0][0];
+    expect(html).toContain('Enter License Key');
+    // Docker creates this folder owned by root on Linux; the command replaces it.
+    expect(html).toContain('rmdir ~/.pgvector-license');
+    expect(html).toContain('docker restart vector_rag_app');
+    expect(html).not.toContain('<b>Dana</b>');
+  });
   it('does not issue for unpaid checkout', async () => {
     expect((await deliver(event(undefined, { payment_status: 'unpaid' }))).code).toBe(200);
     expect(mocks.send.mock.calls.filter(([mail]) => mail.html)).toHaveLength(0);
